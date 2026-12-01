@@ -93,12 +93,12 @@ Abgeschlossene Läufe werden nach 30 Tagen gelöscht.
 Geschützte Instanzen (z. B. Staging): Zugangsdaten nur in `.env`.
 
 ```dotenv
-PS14_CRAWLER_AUTH_USER=…
-PS14_CRAWLER_AUTH_PASSWORD=…
+PS14_CRAWLER_AUTH=user:password
 ```
 
-Sie werden bei Sitemap- und Seitenabrufen nur gesendet, wenn beide
-gesetzt sind.
+Getrennt wird am ersten Doppelpunkt (das Passwort darf Doppelpunkte
+enthalten). Die Zugangsdaten werden bei Sitemap- und Seitenabrufen nur
+gesendet, wenn Benutzer und Passwort gesetzt sind.
 
 ## Installation
 

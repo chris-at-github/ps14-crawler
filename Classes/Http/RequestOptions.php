@@ -10,13 +10,13 @@ use Ps14\Crawler\Configuration\CrawlerConfiguration;
  * Guzzle options shared by all crawler requests (sitemaps and pages).
  *
  * Basic auth credentials come only from the environment (`.env`):
- * PS14_CRAWLER_AUTH_USER and PS14_CRAWLER_AUTH_PASSWORD. They are sent only
- * when both are set; unprotected paths ignore the header.
+ * PS14_CRAWLER_AUTH as "user:password" (split at the first colon, the
+ * password may contain colons). Sent only when user and password are set;
+ * unprotected paths ignore the header.
  */
 final readonly class RequestOptions
 {
-    public const string ENV_USER = 'PS14_CRAWLER_AUTH_USER';
-    public const string ENV_PASSWORD = 'PS14_CRAWLER_AUTH_PASSWORD';
+    public const string ENV_AUTH = 'PS14_CRAWLER_AUTH';
 
     public function __construct(
         private CrawlerConfiguration $configuration,
@@ -37,10 +37,10 @@ final readonly class RequestOptions
             ],
         ];
 
-        $user = getenv(self::ENV_USER);
-        $password = getenv(self::ENV_PASSWORD);
+        $auth = getenv(self::ENV_AUTH);
+        [$user, $password] = is_string($auth) ? array_pad(explode(':', $auth, 2), 2, '') : ['', ''];
 
-        if (is_string($user) && $user !== '' && is_string($password) && $password !== '') {
+        if ($user !== '' && $password !== '') {
             $options['auth'] = [$user, $password];
         }
 
