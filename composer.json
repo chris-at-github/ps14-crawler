@@ -23,6 +23,11 @@
     "suggest": {
         "typo3/cms-scheduler": "Runs crawler:run and crawler:sync regularly"
     },
+    "autoload": {
+        "psr-4": {
+            "Ps14\\Crawler\\": "Classes/"
+        }
+    },
     "extra": {
         "typo3/cms": {
             "extension-key": "ps14_crawler"

@@ -1,0 +1,21 @@
+services:
+  _defaults:
+    autowire: true
+    autoconfigure: true
+    public: false
+
+  Ps14\Crawler\:
+    resource: '../Classes/*'
+    exclude:
+      - '../Classes/Domain/CrawlResult.php'
+      - '../Classes/Domain/CrawlUrl.php'
+      - '../Classes/Domain/Source.php'
+      - '../Classes/Domain/Status.php'
+      - '../Classes/Event/*'
+      - '../Classes/Report/RunReport.php'
+      - '../Classes/Service/SyncResult.php'
+      - '../Classes/Sitemap/SitemapException.php'
+
+  # Instantiated by the DataHandler (GeneralUtility::callUserFunction)
+  Ps14\Crawler\Hook\ClearCacheHook:
+    public: true

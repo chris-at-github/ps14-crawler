@@ -14,8 +14,91 @@ Eine URL ist fällig, wenn `last_crawled_at` leer oder älter als `maxAge`
 ist. Abgearbeitet wird nach Priorität (geänderte Seiten zuerst) und dann
 nach dem ältesten Abruf.
 
-Befehle, Auslöser und Events folgen (siehe Plan `docs/plans/crawler.md`
-im Hauptrepo).
+Die Sitemap jeder Site-Sprache liegt unter `<Sprach-Basis>/sitemap.xml`;
+ein Sitemap-Index wird aufgelöst. Schlägt eine Sitemap fehl, bleiben die
+gespeicherten URLs dieser Sprache unverändert. URLs fremder Hosts werden
+nie übernommen.
+
+| Befehl | Aufgabe |
+|---|---|
+| `crawler:sync` | URLs mit den Sitemaps abgleichen (nächtlich) |
+| `crawler:invalidate` | URLs wieder fällig machen (`--page`, `--priority`) |
+| `crawler:run` | fällige URLs abrufen (`--limit`, `--concurrency`, `--max-time`) |
+| `crawler:report` | Zustand und Bericht eines Laufs (`--run`, `--failing`) |
+
+Beide Befehle kennen `--site` und `--language`; `crawler:invalidate`
+zusätzlich `--source` (`manual`, `deploy`, `flush`, `change`, `sync`) und
+`--sync` (vorher abgleichen).
+
+| Event | Zeitpunkt |
+|---|---|
+| `ModifyUrlsEvent` | vor dem Speichern der Sitemap-URLs einer Sprache |
+| `BeforeUrlCrawledEvent` | vor jedem Abruf: Optionen ändern, URL überspringen |
+| `AfterUrlCrawledEvent` | nach jedem Abruf: Ergebnis und Response |
+| `AfterCrawlCompletedEvent` | Lauf abgeschlossen: Bericht (z. B. für Mails) |
+
+`crawler:run` läuft jede Minute über den Scheduler (Task „Execute console
+commands“, z. B. `crawler:run --limit=100 --max-time=50`). Ein zweiter Lauf
+beendet sich sofort (Lock). Netzwerkfehler, 5xx und 429 werden nach 1, 5
+und 15 Minuten wiederholt (`maxAttempts`); alle anderen Antworten gelten
+bis zum nächsten `maxAge` als erledigt. Weiterleitungen werden nicht
+verfolgt.
+
+## Auslöser
+
+Auslöser machen URLs nur fällig; abgerufen wird immer von `crawler:run`.
+
+| Auslöser | Wirkung | Option |
+|---|---|---|
+| `cache:warmup` (Deploy, `bin/update-system.sh`) | Sitemaps abgleichen, alles fällig | `triggerCacheWarmup` |
+| `cache:flush` (CLI) | Sitemaps abgleichen, alles fällig | `triggerCacheFlush` |
+| Backend „Alle Caches“ / „Seitencache leeren“ | alles fällig | `triggerBackend` |
+| Speichern eines Datensatzes, Cache einer Seite leeren | URLs der Seite fällig, vorrangig | `triggerBackend` |
+
+Für das Backend gibt es in TYPO3 v14 kein PSR-14-Event; die Extension nutzt
+den DataHandler-Hook `clearCachePostProc` (`ext_localconf.php`). Fehler der
+Auslöser werden geloggt (Kanal `ps14_crawler`) und brechen weder Deploy noch
+Speichern ab.
+
+## Scheduler
+
+Zwei Tasks vom Typ „Execute console commands“:
+
+| Befehl | Häufigkeit (Cron) |
+|---|---|
+| `crawler:run --limit=100 --max-time=50` | jede Minute (`* * * * *`) |
+| `crawler:sync` | nächtlich (`0 3 * * *`) |
+
+Der Scheduler selbst muss per Cron jede Minute laufen
+(`vendor/bin/typo3 scheduler:run`).
+
+## Bericht
+
+Jeder Auslöser startet einen Lauf. Sind alle seine URLs abgerufen, schreibt
+`crawler:run` den Bericht:
+
+- **Backend, Modul „Log“**: ein Eintrag je Lauf (Kanal `ps14_crawler`,
+  Warnung, wenn URLs nicht mit 2xx antworten oder neue Fehler in `sys_log`
+  stehen).
+- **Logdatei** `var/log/typo3_ps14_crawler_<hash>.log`: Zusammenfassung,
+  jede fehlerhafte URL und die gruppierten `sys_log`-Fehler.
+- **CLI** `crawler:report`: Gesamtzustand und der letzte Lauf mit allen
+  fehlerhaften URLs, den langsamsten URLs und den `sys_log`-Fehlern seit
+  Laufbeginn (aus allen Quellen, nicht nur vom Crawler).
+
+Abgeschlossene Läufe werden nach 30 Tagen gelöscht.
+
+## Basic Auth
+
+Geschützte Instanzen (z. B. Staging): Zugangsdaten nur in `.env`.
+
+```dotenv
+PS14_CRAWLER_AUTH_USER=…
+PS14_CRAWLER_AUTH_PASSWORD=…
+```
+
+Sie werden bei Sitemap- und Seitenabrufen nur gesendet, wenn beide
+gesetzt sind.
 
 ## Installation
 
