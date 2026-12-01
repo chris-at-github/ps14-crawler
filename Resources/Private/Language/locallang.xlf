@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+    <file source-language="en" datatype="plaintext" original="EXT:ps14_crawler/Resources/Private/Language/locallang.xlf" date="2026-12-01T00:00:00Z" product-name="ps14_crawler">
+        <header/>
+        <body>
+            <trans-unit id="extconf.maxAge" resname="extconf.maxAge">
+                <source>Maximum age in hours: a URL is crawled again after this time</source>
+            </trans-unit>
+            <trans-unit id="extconf.concurrency" resname="extconf.concurrency">
+                <source>Concurrent requests</source>
+            </trans-unit>
+            <trans-unit id="extconf.delay" resname="extconf.delay">
+                <source>Pause between requests in milliseconds</source>
+            </trans-unit>
+            <trans-unit id="extconf.timeout" resname="extconf.timeout">
+                <source>Request timeout in seconds</source>
+            </trans-unit>
+            <trans-unit id="extconf.maxAttempts" resname="extconf.maxAttempts">
+                <source>Attempts per URL before it waits for the next maximum age</source>
+            </trans-unit>
+            <trans-unit id="extconf.userAgent" resname="extconf.userAgent">
+                <source>User agent of the requests (to filter them in statistics)</source>
+            </trans-unit>
+            <trans-unit id="extconf.triggerCacheWarmup" resname="extconf.triggerCacheWarmup">
+                <source>Make all URLs due after cache:warmup (deploy)</source>
+            </trans-unit>
+            <trans-unit id="extconf.triggerCacheFlush" resname="extconf.triggerCacheFlush">
+                <source>Make all URLs due after cache:flush</source>
+            </trans-unit>
+            <trans-unit id="extconf.triggerBackend" resname="extconf.triggerBackend">
+                <source>Make URLs due when caches are cleared in the backend</source>
+            </trans-unit>
+        </body>
+    </file>
+</xliff>

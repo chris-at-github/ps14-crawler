@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+    <file source-language="en" target-language="de" datatype="plaintext" original="EXT:ps14_crawler/Resources/Private/Language/locallang.xlf" date="2026-12-01T00:00:00Z" product-name="ps14_crawler">
+        <header/>
+        <body>
+            <trans-unit id="extconf.maxAge" resname="extconf.maxAge">
+                <target>Maximales Alter in Stunden: danach wird eine URL erneut abgerufen</target>
+            </trans-unit>
+            <trans-unit id="extconf.concurrency" resname="extconf.concurrency">
+                <target>Gleichzeitige Anfragen</target>
+            </trans-unit>
+            <trans-unit id="extconf.delay" resname="extconf.delay">
+                <target>Pause zwischen den Anfragen in Millisekunden</target>
+            </trans-unit>
+            <trans-unit id="extconf.timeout" resname="extconf.timeout">
+                <target>Timeout einer Anfrage in Sekunden</target>
+            </trans-unit>
+            <trans-unit id="extconf.maxAttempts" resname="extconf.maxAttempts">
+                <target>Versuche je URL, bevor sie bis zum nächsten maximalen Alter wartet</target>
+            </trans-unit>
+            <trans-unit id="extconf.userAgent" resname="extconf.userAgent">
+                <target>User-Agent der Anfragen (zum Ausfiltern in Statistiken)</target>
+            </trans-unit>
+            <trans-unit id="extconf.triggerCacheWarmup" resname="extconf.triggerCacheWarmup">
+                <target>Alle URLs nach cache:warmup (Deploy) fällig machen</target>
+            </trans-unit>
+            <trans-unit id="extconf.triggerCacheFlush" resname="extconf.triggerCacheFlush">
+                <target>Alle URLs nach cache:flush fällig machen</target>
+            </trans-unit>
+            <trans-unit id="extconf.triggerBackend" resname="extconf.triggerBackend">
+                <target>URLs fällig machen, wenn Caches im Backend geleert werden</target>
+            </trans-unit>
+        </body>
+    </file>
+</xliff>
