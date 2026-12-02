@@ -81,10 +81,18 @@ Jeder Auslöser startet einen Lauf. Sind alle seine URLs abgerufen, schreibt
   Warnung, wenn URLs nicht mit 2xx antworten oder neue Fehler in `sys_log`
   stehen).
 - **Logdatei** `var/log/typo3_ps14_crawler_<hash>.log`: Zusammenfassung,
-  jede fehlerhafte URL und die gruppierten `sys_log`-Fehler.
+  jede fehlerhafte URL, die gruppierten `sys_log`-Fehler und die Fehler
+  der übrigen Logdateien.
 - **CLI** `crawler:report`: Gesamtzustand und der letzte Lauf mit allen
-  fehlerhaften URLs, den langsamsten URLs und den `sys_log`-Fehlern seit
-  Laufbeginn (aus allen Quellen, nicht nur vom Crawler).
+  fehlerhaften URLs, den langsamsten URLs, den `sys_log`-Fehlern und den
+  Warnungen/Fehlern der Logdateien seit Laufbeginn (aus allen Quellen,
+  nicht nur vom Crawler).
+
+Logdateien: ausgewertet werden `var/log/typo3_*.log` (Level `WARNING` und
+höher, gruppiert nach Level, Komponente und Meldung). Viele Fehler landen
+nur dort, nicht in `sys_log` (z. B. defekte Speicher, fehlende Locales).
+Ausgelassen werden die eigene Logdatei und die PHP-Warnungen des
+Error-Handlers, die bereits in `sys_log` gezählt sind.
 
 Abgeschlossene Läufe werden nach 30 Tagen gelöscht.
 

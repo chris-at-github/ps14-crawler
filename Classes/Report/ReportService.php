@@ -26,6 +26,7 @@ final readonly class ReportService
         private RunRepository $runRepository,
         private UrlRepository $urlRepository,
         private SysLogRepository $sysLogRepository,
+        private LogFileReader $logFileReader,
         private EventDispatcherInterface $eventDispatcher,
         private Context $context,
         #[Channel('ps14_crawler')]
@@ -89,6 +90,7 @@ final readonly class ReportService
 
         $until = $completedAt > 0 ? $completedAt : null;
         $sysLogErrors = $this->sysLogRepository->findErrorsSince($startedAt, until: $until);
+        $logFileErrors = $this->logFileReader->findErrors($startedAt, $until);
 
         return new RunReport(
             $runId,
@@ -103,6 +105,8 @@ final readonly class ReportService
             $slowest,
             $sysLogErrors,
             $this->sysLogRepository->countErrorsSince($startedAt, $until),
+            $logFileErrors['errors'],
+            $logFileErrors['count'],
         );
     }
 
@@ -112,6 +116,7 @@ final readonly class ReportService
             'runId' => $report->runId,
             'failed' => count($report->failedUrls),
             'sysLogErrors' => $report->sysLogErrorCount,
+            'logFileErrors' => $report->logFileErrorCount,
         ], $report->hasProblems());
 
         $this->logger->info($report->getSummary());
@@ -122,6 +127,10 @@ final readonly class ReportService
 
         foreach ($report->sysLogErrors as $error) {
             $this->logger->warning('sys_log ({count}x): {message}', $error);
+        }
+
+        foreach ($report->logFileErrors as $error) {
+            $this->logger->warning('Log file ({count}x): {message}', $error);
         }
     }
 }

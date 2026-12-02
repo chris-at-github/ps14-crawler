@@ -81,6 +81,7 @@ final class ReportCommand extends Command
             ['Average' => $report->averageDuration . ' ms'],
             ['Not 2xx' => count($report->failedUrls)],
             ['Errors in sys_log' => $report->sysLogErrorCount],
+            ['Warnings/errors in log files' => $report->logFileErrorCount],
         );
 
         if ($report->failedUrls !== []) {
@@ -101,6 +102,13 @@ final class ReportCommand extends Command
             $io->table(['Count', 'sys_log error (grouped)'], array_map(
                 static fn(array $row): array => [$row['count'], $row['message']],
                 $report->sysLogErrors,
+            ));
+        }
+
+        if ($report->logFileErrors !== []) {
+            $io->table(['Count', 'Log file warning/error (grouped)'], array_map(
+                static fn(array $row): array => [$row['count'], $row['message']],
+                $report->logFileErrors,
             ));
         }
 
